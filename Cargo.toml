@@ -3,7 +3,7 @@ name = "xmip-core-journey"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-journey"
+repository = "https://github.com/xmip-io/xmip-core-journey"
 description = "Journey state, lineage and append-only execution history for Xmip."
 
 [dependencies]
