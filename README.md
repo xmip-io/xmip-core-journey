@@ -17,16 +17,23 @@ Its identity, its chain back to the Journey that caused it — the previous
 Journey, the cause and the depth — and its history are private and read
 through accessors: `Journey::following` is the only way a chain grows, and
 `append` and `holding` the only ways its history does, so the chain limit of
-ADR-0026 is held by the type. `Journey::matched` is the Journey a Publication
-opens for a Subscription that matched a Message from outside Xmip: depth zero,
-its cause that Subscription.
+ADR-0026 (`ChainLimit`, 32 links by default) is held by the type.
+`Journey::matched` is the Journey a Publication opens for a Subscription
+that matched a Message from outside Xmip: depth zero, its cause that
+Subscription (`ChainCause`).
+
+Where its Message's Stream came in is `received` (`Received`): the Receive
+Location and Port, the Message the Stream was received as, and the
+sequences the Stream holds a place in end to end, kept until the last
+Journey born from it ends (ADR-0024 and ADR-0066, amendments 2026-10-22);
+`Sequenced` is a place it holds at the point it is at, and `GroupDelivery`
+its part in a Send Port Group's delivery that names a Correlation.
 
 A Journey whose Message leads to a Send Port names it (`send_port`): one Journey per
 Send Port, each Port of a Send Port Group its own (`runtime-model.md`
 section 10). Its retry history there is `attempts` (`Attempts`): the active
 Send Location by its place in the Port's order and how often it was tried,
-written with every hand-on so a retry's count survives a restart (built
-2026-10-04).
+written with every hand-on so a retry's count survives a restart.
 
 A Journey's one binary form, what the Ledger keeps as the body of Xmip
 Storage's Journey record, is here with the type (`record`): `Journey::record`
@@ -34,9 +41,10 @@ writes it — the form's number and every field in its order, identifiers and
 times as 16 bytes, counts as varints, text counted — and `Journey::from_record`
 reads it back. The fields are the Journey's `codec::form::Form`,
 `xmip-core-library-codec`'s one binary form, and a test holds the bytes
-written to the ones the form has always written. Binary, not JSON: the estate keeps no JSON at rest (ADR-0031
-clause 3), and a Journey is written at every step. A timestamp is nanoseconds since the Unix
-epoch, the unit of `xcore::Clock`.
+written to the ones the form has always written. Binary, not JSON: the
+estate keeps no JSON at rest (ADR-0031 clause 3), and a Journey is written
+at every step. A timestamp is nanoseconds since the Unix epoch, the unit of
+`xcore::Clock`.
 
 ADR-0013 governs the Journey and its states; `doc/architecture/runtime-model.md`
 sections 12 to 14 are state, control and replay. `architecture.toml` carries
