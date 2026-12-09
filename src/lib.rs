@@ -51,16 +51,6 @@ impl JourneyState {
     pub fn is_terminal(self) -> bool {
         matches!(self, Self::Completed | Self::Failed | Self::Dismissed)
     }
-
-    /// Whether the Journey stopped without completing its work.
-    ///
-    /// `Failed` and `Dismissed` both answer yes, which is what most reporting
-    /// wants. Use the variant itself where the difference between a fault and
-    /// a decision matters, because that difference is why they are separate.
-    #[must_use]
-    pub fn is_incomplete(self) -> bool {
-        matches!(self, Self::Failed | Self::Dismissed)
-    }
 }
 
 /// One thing that happened, in order.
@@ -427,7 +417,6 @@ mod tests {
     #[test]
     fn dismissed_is_terminal_but_is_not_a_failure() {
         assert!(JourneyState::Dismissed.is_terminal());
-        assert!(JourneyState::Dismissed.is_incomplete());
         assert_ne!(JourneyState::Dismissed, JourneyState::Failed);
     }
 
