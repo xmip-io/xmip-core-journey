@@ -89,7 +89,7 @@ pub struct JourneyMessageRef {
 /// Work Process it is in are the runtime's to set.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Journey {
-    journey_id: JourneyId,
+    id: JourneyId,
 
     pub state: JourneyState,
 
@@ -155,7 +155,7 @@ impl Journey {
     #[must_use]
     pub fn new(journey_id: JourneyId) -> Self {
         Self {
-            journey_id,
+            id: journey_id,
             state: JourneyState::Active,
             previous_journey_id: None,
             cause: None,
@@ -210,13 +210,13 @@ impl Journey {
             return Err(ChainRefused {
                 limit,
                 depth: previous.depth,
-                previous_journey_id: previous.journey_id,
+                previous_journey_id: previous.id,
                 cause,
             });
         }
 
         Ok(Self {
-            previous_journey_id: Some(previous.journey_id),
+            previous_journey_id: Some(previous.id),
             cause: Some(cause),
             depth: previous.depth + 1,
             received: previous.received.clone(),
@@ -226,7 +226,7 @@ impl Journey {
 
     #[must_use]
     pub const fn journey_id(&self) -> JourneyId {
-        self.journey_id
+        self.id
     }
 
     /// The Journey this one came from, if any.
