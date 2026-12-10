@@ -57,7 +57,7 @@ impl Journey {
 /// writes before them.
 impl Form for Journey {
     fn write(&self, out: &mut Vec<u8>) {
-        out.u128_be(self.journey_id.value());
+        out.u128_be(self.id.value());
         out.byte(place(&STATES, &self.state));
         optional(out, self.previous_journey_id, |out, id| {
             out.u128_be(id.value());
@@ -107,6 +107,11 @@ impl Form for Journey {
         });
     }
 
+    #[expect(
+        clippy::map_err_ignore,
+        reason = "a count past u32 is all TryFromIntError says, and the refusal says \
+                  which count"
+    )]
     fn read(cursor: &mut Cursor<'_>) -> codec::Result<Self> {
         let journey_id = JourneyId::new(cursor.u128_be()?);
         let state = placed(&STATES, cursor.byte()?, "Journey state")?;
@@ -169,7 +174,7 @@ impl Form for Journey {
             })
         })?;
         Ok(Self {
-            journey_id,
+            id: journey_id,
             state,
             previous_journey_id,
             cause,

@@ -142,6 +142,8 @@ impl fmt::Display for ChainRefused {
     }
 }
 
+impl std::error::Error for ChainRefused {}
+
 #[cfg(test)]
 mod tests {
     use super::*;
