@@ -13,6 +13,12 @@ Messages and never the reverse, because one Message may belong to several
 Journeys. It is not the Message, not the Stream and not the Work Process that
 runs inside it.
 
+While awaiting its first consumer, a Journey record uses form 5. The
+publishing node scope precedes the usual fields. The first consuming
+write removes that marker, returning to form 4. Both forms are readable
+by the updated runtime. Readers limited to form 4 cannot read pending
+form 5 records. The marker supplies Topology evidence only (ADR-0052).
+
 Its identity, its chain back to the Journey that caused it — the previous
 Journey, the cause and the depth — and its history are private and read
 through accessors: `Journey::following` is the only way a chain grows, and

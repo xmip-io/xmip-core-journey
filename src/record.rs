@@ -32,13 +32,21 @@ use crate::{
 
 /// The form's number, the first byte of every record written in it.
 pub const FORM: u8 = 4;
+/// Only a Journey awaiting its first consumer needs the publisher prefix.
+const PENDING: u8 = 5;
 
 impl Journey {
     /// The Journey in its one binary form, after the form's number.
     #[must_use]
     pub fn record(&self) -> Vec<u8> {
         let mut out = Vec::with_capacity(64 + 64 * self.entries.len());
-        numbered(&mut out, FORM, self);
+        if let Some(scope) = &self.pending_publisher {
+            out.byte(PENDING);
+            text(&mut out, scope);
+            self.write(&mut out);
+        } else {
+            numbered(&mut out, FORM, self);
+        }
         out
     }
 
@@ -49,6 +57,13 @@ impl Journey {
     /// Where the bytes are not one: another form, a field cut short, a
     /// state with no number, text that is not UTF-8, or bytes after it.
     pub fn from_record(bytes: &[u8]) -> Result<Self, CodecError> {
+        if let Some((&PENDING, body)) = bytes.split_first() {
+            let mut cursor = Cursor::new(body);
+            let publisher = read_text(&mut cursor)?;
+            let mut journey = Self::from_bytes(cursor.remaining())?;
+            journey.pending_publisher = Some(publisher);
+            return Ok(journey);
+        }
         from_numbered(bytes, FORM, "a Journey record")
     }
 }
@@ -187,6 +202,7 @@ impl Form for Journey {
             received,
             sequences,
             group,
+            pending_publisher: None,
         })
     }
 }
@@ -384,6 +400,19 @@ mod tests {
     }
 
     #[test]
+    fn pending_publisher_survives_reload_until_the_consuming_write() {
+        let mut journey = traveled();
+        let original = journey.record();
+        journey.pending_publisher = Some("xmip:///shop/node/in".into());
+        let encoded = journey.record();
+        let mut read = Journey::from_record(&encoded).expect("pending handover");
+        assert_eq!(read, journey);
+        assert!(Journey::from_record(&encoded[..encoded.len() - 1]).is_err());
+        read.pending_publisher = None;
+        assert_eq!(read.record(), original);
+    }
+
+    #[test]
     fn bytes_that_are_not_a_record_are_refused() {
         let record = traveled().record();
         for cut in [0, 1, 17, record.len() - 1] {
@@ -392,7 +421,7 @@ mod tests {
         let longer = [record.as_slice(), &[0]].concat();
         assert!(Journey::from_record(&longer).is_err());
         let mut other_form = record.clone();
-        other_form[0] = FORM + 1;
+        other_form[0] = PENDING + 1;
         let refused = Journey::from_record(&other_form).expect_err("another form");
         assert!(
             refused.message.contains(&format!("reads form {FORM}")),

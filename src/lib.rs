@@ -148,6 +148,10 @@ pub struct Journey {
     /// Its part in a delivery by a Send Port Group naming a Correlation,
     /// where it is one.
     pub group: Option<GroupDelivery>,
+
+    /// Publishing node scope until the first consuming step commits.
+    /// This is measurement provenance, never a routing constraint.
+    pub pending_publisher: Option<String>,
 }
 
 impl Journey {
@@ -168,6 +172,7 @@ impl Journey {
             received: None,
             sequences: Vec::new(),
             group: None,
+            pending_publisher: None,
         }
     }
 
