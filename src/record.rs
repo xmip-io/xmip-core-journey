@@ -403,7 +403,7 @@ mod tests {
     fn pending_publisher_survives_reload_until_the_consuming_write() {
         let mut journey = traveled();
         let original = journey.record();
-        journey.pending_publisher = Some("xmip:///shop/node/in".into());
+        journey.pending_publisher = Some("the publishing node's scope".into());
         let encoded = journey.record();
         let mut read = Journey::from_record(&encoded).expect("pending handover");
         assert_eq!(read, journey);
